@@ -1,4 +1,4 @@
-import type { Binding, Event } from "@/utils/interface";
+import type { Binding, Event } from "@/modules/utils/interface";
 import type { MiddlewareHandler } from "hono";
 
 import { HTTPError } from "nitro/h3";

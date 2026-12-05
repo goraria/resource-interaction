@@ -1,5 +1,5 @@
-import { readRequestBody } from "@/modules/principle/request";
-import type { Event } from "@/utils/interface";
+import { readRequestBody } from "@/utils/request";
+import type { Event } from "@/modules/utils/interface";
 import { uuidSchema } from "@/schemas/common";
 import { readerCommentModeration } from "@/schemas/reader-moderation";
 import { rawModerateReaderCommentManagement as moderateReaderCommentServices } from "@/models/comments";

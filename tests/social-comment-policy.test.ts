@@ -26,7 +26,7 @@ vi.mock("@/database", () => ({
     },
   },
 }));
-vi.mock("@/modules/structure/sso-directory", () => ({
+vi.mock("@/lib/auth/sso-directory", () => ({
   getServiceOrigin: async (key: string) => {
     const origins: Record<string, string> = {"social":"https://social.example.test"};
     if (!origins[key]) throw new Error("Unregistered fixture service");
@@ -54,7 +54,7 @@ import {
   rawUpdateResource,
   rawDeleteResource,
 } from "@/models/resources";
-import type { AuthContext } from "@/utils/interface";
+import type { AuthContext } from "@/modules/utils/interface";
 const auth = {
   application: "social",
   user: { id: "user", externalUserId: "viewer" },

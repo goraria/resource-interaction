@@ -5,7 +5,7 @@ import { reviewsTable, usersTable } from "@/database/schema"
 import { ServiceError } from "@/lib/errors"
 import type { CreateReviewInput, UpdateReviewInput } from "@/schemas/reviews"
 import { rawRequireActiveResourceById } from "@/models/resources"
-import type { AuthContext } from "@/utils/interface"
+import type { AuthContext } from "@/modules/utils/interface"
 
 const reviewSelection = {
   id: reviewsTable.id,

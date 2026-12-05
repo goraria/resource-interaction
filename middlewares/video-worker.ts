@@ -1,4 +1,4 @@
-import type { Binding } from "@/utils/interface";
+import type { Binding } from "@/modules/utils/interface";
 import type { MiddlewareHandler } from "hono";
 import { verifyMachineRequest } from "@/lib/auth/machine";
 import { serviceAuthFailure } from "@/lib/auth/verification";

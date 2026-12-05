@@ -1,5 +1,5 @@
-import { readRequestBody } from "@/modules/principle/request";
-import type { Event } from "@/utils/interface";
+import { readRequestBody } from "@/utils/request";
+import type { Event } from "@/modules/utils/interface";
 import { videoSubscriberSchema } from "@/schemas/video-subscriber";
 import { rawListVideoSubscribers as listVideoSubscribersServices } from "@/services/video-subscriber";
 import { rawReadVideoChannelStats as readVideoChannelStatsServices } from "@/services/video-subscriber";

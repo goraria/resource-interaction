@@ -1,5 +1,6 @@
-import type { Event } from "@/utils/interface";
-import { getQueryValues, readRequestBody } from "@/modules/principle/request";
+import type { Event } from "@/modules/utils/interface";
+import { getQueryValues } from "@gorth-com/principle/modules/http/request";
+import { readRequestBody } from "@/utils/request";
 import { rawFilterTaskResourceRecords } from "@/services/task-policy";
 import { paginationSchema, uuidSchema } from "@/schemas/common";
 import {

@@ -1,4 +1,4 @@
-import { getApplicationOrigin } from "@/modules/structure/sso-directory";
+import { getApplicationOrigin } from "@/lib/auth/sso-directory";
 import { ServiceError } from "@/lib/errors";
 import { isProduction } from "@/utils/environment";
 export async function assertSocialAccess(
@@ -31,7 +31,7 @@ export async function assertSocialAccess(
     throw new ServiceError("social_resource_forbidden", 403);
   let response: Response;
   try {
-    response = await fetch(new URL("/social/access", origin), {
+    response = await fetch(new URL("/internal/social/access", origin), {
       method: "POST",
       headers: { Authorization: token, "Content-Type": "application/json" },
       body: JSON.stringify({

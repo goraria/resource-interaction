@@ -1,5 +1,5 @@
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
-import type { AuthContext } from "@/utils/interface";
+import type { AuthContext } from "@/modules/utils/interface";
 const fixture = vi.hoisted(() => ({
   database: vi.fn(),
   grants: vi.fn(),

@@ -26,7 +26,7 @@ import type {
   VoteInput,
 } from "@/schemas/interactions";
 import { rawRequireActiveResourceById } from "@/models/resources"
-import type { AuthContext } from "@/utils/interface";
+import type { AuthContext } from "@/modules/utils/interface";
 import { rawAssertSocialCommentTarget } from "@/services/social-comment-policy";
 
 export async function rawListMyFollows(

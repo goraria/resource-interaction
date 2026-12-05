@@ -1,5 +1,6 @@
 import { Hono } from "hono"
-import type { Event, Binding, TaskResourceLookupKind } from "@/utils/interface";
+import type { Event, Binding } from "@/modules/utils/interface";
+import type { TaskResourceLookupKind } from "@/utils/interface";
 import type { MiddlewareHandler } from "hono"
 import { beforeEach, expect, it, vi } from "vitest";
 const fixture = vi.hoisted(() => ({

@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { PgDialect } from "drizzle-orm/pg-core";
+import { drizzle } from "drizzle-orm/node-postgres";
 import { reportsTable } from "@/database/schema";
 const f = vi.hoisted(() => ({ execute: vi.fn(), transaction: vi.fn() }));
 vi.mock("@/database", () => ({ database: { transaction: f.transaction } }));
@@ -10,7 +10,13 @@ const auth = {
 };
 beforeEach(() => {
   vi.resetAllMocks();
-  f.transaction.mockImplementation((fn) => fn({ execute: f.execute }));
+  f.transaction.mockImplementation((fn) => {
+    const tx = drizzle.mock();
+    vi.spyOn(tx._.session, "prepareQuery").mockImplementation((query) => ({
+      execute: async () => (await f.execute(query)).rows,
+    }) as ReturnType<typeof tx._.session.prepareQuery>);
+    return fn(tx);
+  });
   f.execute.mockResolvedValue({ rows: [] });
 });
 it("denies normal users and other applications before touching any comment", async () => {
@@ -41,7 +47,7 @@ it("does not mutate foreign or deleted content", async () => {
 });
 it("makes repeated hiding idempotent and avoids double decrementing reply counts", async () => {
   f.execute.mockResolvedValueOnce({
-    rows: [{ id: "id", status: "hidden", parent_id: "parent" }],
+    rows: [{ id: "id", status: "hidden", parentId: "parent" }],
   });
   expect(
     await rawModerateReaderCommentManagement(
@@ -55,14 +61,14 @@ it("makes repeated hiding idempotent and avoids double decrementing reply counts
 it("keeps the report target parameter compatible with the owned text column", async () => {
   const id = crypto.randomUUID();
   f.execute.mockResolvedValueOnce({
-    rows: [{ id, status: "hidden", parent_id: null }],
+    rows: [{ id, status: "hidden", parentId: null }],
   });
   await rawModerateReaderCommentManagement(
     id,
     { hidden: true, reason: "Reviewed content" },
     auth as never,
   );
-  const query = new PgDialect().sqlToQuery(f.execute.mock.calls.at(-1)![0]);
+  const query = f.execute.mock.calls.at(-1)![0];
   expect(reportsTable.targetId.getSQLType()).toBe("text");
   expect(query.sql).not.toMatch(/target_id=\$\d+::uuid/);
   expect(query.params).toContain(id);

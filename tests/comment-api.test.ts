@@ -16,7 +16,7 @@ const fixture = vi.hoisted(() => ({
 vi.mock("@/database", () => {
   const db = {
     execute:async()=>({rows:[{n:fixture.recentCount}]}),
-    select() {
+    select(fields?: { total?: SQL }) {
       const query = {
         from: () => query,
         where(filter: SQL) {
@@ -29,7 +29,7 @@ vi.mock("@/database", () => {
           return query;
         },
         then(resolve: (value: unknown[]) => unknown) {
-          return Promise.resolve(fixture.rows.shift() ?? []).then(resolve);
+          return Promise.resolve(fields?.total ? [{ total: fixture.recentCount }] : fixture.rows.shift() ?? []).then(resolve);
         },
       };
       return query;
@@ -58,7 +58,7 @@ vi.mock("@/database", () => {
   return { database: db };
 });
 import * as controller from "@/controllers/comments";
-import type { Event } from "@/utils/interface";
+import type { Event } from "@/modules/utils/interface";
 const resourceId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const commentId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const parentId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";

@@ -1,4 +1,4 @@
-import type { Event } from "@/utils/interface";
+import type { Event } from "@/modules/utils/interface";
 import { createHash } from "node:crypto";
 import { taskPolicySnapshotSchema } from "@/schemas/task-policy-sync";
 import { rawReceiveTaskPolicySnapshot as receiveTaskPolicySnapshotServices } from "@/models/task-policy-projection";

@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-vi.mock("@/modules/structure/sso-directory", () => ({
+vi.mock("@/lib/auth/sso-directory", () => ({
   getServiceOrigin: async (key: string) => {
     const origins: Record<string, string> = {"social":"https://social.example.test"};
     if (!origins[key]) throw new Error("Unregistered fixture service");
@@ -30,7 +30,7 @@ it("uses only the managed Social origin and forwards the verified caller identit
     .mockResolvedValue(Response.json({ allowed: true }));
   await assertSocialAccess(reference, "Bearer user-token", "comment");
   const [url, options] = network.mock.calls[0]!;
-  expect(String(url)).toBe("https://social.example.test/social/access");
+  expect(String(url)).toBe("https://social.example.test/internal/social/access");
   expect(options?.headers).toMatchObject({
     Authorization: "Bearer user-token",
   });

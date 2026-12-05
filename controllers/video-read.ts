@@ -1,5 +1,5 @@
-import { readRequestBody } from "@/modules/principle/request";
-import type { Event } from "@/utils/interface";
+import { readRequestBody } from "@/utils/request";
+import type { Event } from "@/modules/utils/interface";
 import { videoReadSchema, videoCommentsSchema } from "@/schemas/video-read";
 import {
   readVideoSummary as readVideoSummaryServices,

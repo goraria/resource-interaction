@@ -1,10 +1,10 @@
-import { and, count, desc, eq, isNull, sql } from "drizzle-orm"
+import { and, count, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm"
 import { database } from "@/database"
-import { commentsTable, usersTable } from "@/database/schema"
+import { commentsTable, reportsTable, resourcesTable, usersTable } from "@/database/schema"
 import { ServiceError } from "@/lib/errors"
 import { type CreateCommentInput, type ListCommentsInput, type UpdateCommentInput } from "@/schemas/comments"
 import { rawRequireActiveResourceById } from "@/models/resources"
-import { type AuthContext } from "@/utils/interface"
+import { type AuthContext } from "@/modules/utils/interface"
 import { assertSocialAccess } from "@/services/social-policy"
 import { rawAssertSocialCommentTarget } from "@/services/social-comment-policy"
 import { type z } from "zod"
@@ -98,10 +98,11 @@ export async function rawCreateComment(
       await transaction.execute(
         sql`SELECT pg_advisory_xact_lock(hashtextextended(${auth.user.id},0))`,
       );
-      const recent = await transaction.execute(
-        sql`SELECT count(*)::int n FROM ${commentsTable} WHERE ${commentsTable.authorUserId}=${auth.user.id}::uuid AND ${commentsTable.createdAt}>clock_timestamp()-interval '1 minute'`,
-      );
-      if (Number(recent.rows[0]?.n) >= 30)
+      const [recent] = await transaction.select({ total: count() }).from(commentsTable).where(and(
+        eq(commentsTable.authorUserId, auth.user.id),
+        gt(commentsTable.createdAt, sql`clock_timestamp()-interval '1 minute'`),
+      ));
+      if ((recent?.total ?? 0) >= 30)
         throw new ServiceError("comment_rate_limited", 429);
     }
     let rootId: string | null = null;
@@ -234,27 +235,29 @@ export async function rawModerateReaderCommentManagement(
   )
     throw new ServiceError("reader_moderator_required", 403);
   return database.transaction(async (tx) => {
-    const row = (
-      await tx.execute(
-        sql`SELECT c.id,c.status,c.parent_id FROM comments c JOIN resources r ON r.id=c.resource_id WHERE c.id=${id}::uuid AND r.application='reader' FOR UPDATE OF c`,
-      )
-    ).rows[0] as
-      { id: string; status: string; parent_id: string | null } | undefined;
+    const [row] = await tx.select({ status: commentsTable.status, parentId: commentsTable.parentId })
+      .from(commentsTable).innerJoin(resourcesTable, eq(resourcesTable.id, commentsTable.resourceId))
+      .where(and(eq(commentsTable.id, id), eq(resourcesTable.application, "reader")))
+      .for("update", { of: commentsTable });
     if (!row || row.status === "deleted")
       throw new ServiceError("comment_not_found", 404);
     const status = input.hidden ? "hidden" : "active";
     if (row.status !== status) {
-      await tx.execute(
-        sql`UPDATE comments SET status=${status}::interaction_status,updated_at=clock_timestamp() WHERE id=${id}::uuid`,
-      );
-      if (row.parent_id)
-        await tx.execute(
-          sql`UPDATE comments SET reply_count=GREATEST(reply_count+${input.hidden ? -1 : 1},0),updated_at=clock_timestamp() WHERE id=${row.parent_id}::uuid`,
-        );
+      await tx.update(commentsTable).set({ status, updatedAt: sql`clock_timestamp()` }).where(eq(commentsTable.id, id));
+      if (row.parentId)
+        await tx.update(commentsTable).set({
+          replyCount: sql`greatest(${commentsTable.replyCount} + ${input.hidden ? -1 : 1}, 0)`,
+          updatedAt: sql`clock_timestamp()`,
+        }).where(eq(commentsTable.id, row.parentId));
     }
-    await tx.execute(
-      sql`UPDATE reports SET status='resolved',resolution=${input.reason},resolved_by_user_id=${auth.user.id}::uuid,resolved_at=clock_timestamp(),updated_at=clock_timestamp() WHERE target_type='comment' AND target_id=${id} AND metadata->>'application'='reader' AND status IN('open','reviewing')`,
-    );
+    await tx.update(reportsTable).set({
+      status: "resolved", resolution: input.reason, resolvedByUserId: auth.user.id,
+      resolvedAt: sql`clock_timestamp()`, updatedAt: sql`clock_timestamp()`,
+    }).where(and(
+      eq(reportsTable.targetType, "comment"), eq(reportsTable.targetId, id),
+      eq(sql`${reportsTable.metadata}->>'application'`, "reader"),
+      inArray(reportsTable.status, ["open", "reviewing"]),
+    ));
     return { id, status };
   });
 }

@@ -577,3 +577,4 @@ export type ResourceCounter = typeof resourceCountersTable.$inferSelect;
 export type RatingSummary = typeof ratingSummariesTable.$inferSelect;
 export type VerifiedReference = typeof verifiedReferencesTable.$inferSelect;
 export type Report = typeof reportsTable.$inferSelect;
+export { platformApplication } from "@/database/platform-application";

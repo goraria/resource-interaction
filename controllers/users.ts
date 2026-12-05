@@ -1,4 +1,4 @@
-import type { Event } from "@/utils/interface";
+import type { Event } from "@/modules/utils/interface";
 
 export function actGetCurrentUser(context: Event) {
   const auth = context.get("auth")!;
